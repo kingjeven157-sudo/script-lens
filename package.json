@@ -1,0 +1,22 @@
+{
+  "name": "script-lens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A deployable GPT-powered screenplay analysis workspace for film development.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "keywords": [
+    "screenplay",
+    "film",
+    "openai",
+    "analysis"
+  ],
+  "license": "UNLICENSED"
+}
