@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Script Lens | 剧本分析工作台</title>
+    <meta
+      name="description"
+      content="一个接入 OpenAI GPT 最新模型的电影剧本分析工作台，用于结构、人物、场景和制作可行性诊断。"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <aside class="panel controls" aria-label="项目与分析设置">
+          <div class="brand-row">
+            <div class="mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div>
+              <p class="eyebrow">Script Lens</p>
+              <h1>剧本分析工作台</h1>
+            </div>
+          </div>
+
+          <div class="service-card" aria-live="polite">
+            <span class="service-dot" id="serviceDot"></span>
+            <div>
+              <strong id="serviceTitle">检查服务状态</strong>
+              <p id="serviceDetail">正在读取后端模型配置。</p>
+            </div>
+          </div>
+
+          <form id="analysisForm" class="control-stack">
+            <label>
+              <span>项目名</span>
+              <input name="title" placeholder="例如：雪夜长镜头" autocomplete="off" />
+            </label>
+
+            <label>
+              <span>一句话故事</span>
+              <textarea name="logline" rows="3" placeholder="一句话描述主角、目标、阻碍和代价"></textarea>
+            </label>
+
+            <div class="two-col">
+              <label>
+                <span>类型/风格</span>
+                <input name="genre" placeholder="悬疑 / 公路 / 黑色喜剧" />
+              </label>
+              <label>
+                <span>当前阶段</span>
+                <select name="stage">
+                  <option value="初稿">初稿</option>
+                  <option value="二稿">二稿</option>
+                  <option value="定稿前">定稿前</option>
+                  <option value="筹备期">筹备期</option>
+                  <option value="拍摄期改稿">拍摄期改稿</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              <span>目标观众/平台</span>
+              <input name="target" placeholder="院线 / 流媒体 / 电影节 / 短片节" />
+            </label>
+
+            <label>
+              <span>最担心的问题</span>
+              <textarea name="concern" rows="3" placeholder="例如：第二幕松散、人物动机不够强、预算过高"></textarea>
+            </label>
+
+            <fieldset>
+              <legend>分析重点</legend>
+              <div class="mode-grid">
+                <label><input type="radio" name="mode" value="structure" checked />结构</label>
+                <label><input type="radio" name="mode" value="character" />人物</label>
+                <label><input type="radio" name="mode" value="scene" />逐场</label>
+                <label><input type="radio" name="mode" value="production" />制作</label>
+                <label><input type="radio" name="mode" value="theme" />主题</label>
+                <label><input type="radio" name="mode" value="rewrite" />改写</label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>分析深度</legend>
+              <div class="segmented">
+                <label><input type="radio" name="depth" value="quick" />快速诊断</label>
+                <label><input type="radio" name="depth" value="normal" checked />标准</label>
+                <label><input type="radio" name="depth" value="deep" />深度</label>
+              </div>
+            </fieldset>
+
+            <button class="primary-action" type="submit">
+              <span>开始分析</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 12h13m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          </form>
+        </aside>
+
+        <section class="editor-column" aria-label="剧本输入">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Screenplay Input</p>
+              <h2>粘贴剧本片段或整稿</h2>
+            </div>
+            <div class="toolbar-actions">
+              <label class="file-button">
+                <input id="fileInput" type="file" accept=".txt,.md,.fountain,.text" />
+                导入文本
+              </label>
+              <label class="file-button">
+                <input id="projectInput" type="file" accept=".json,application/json" />
+                导入项目
+              </label>
+              <button id="sampleButton" type="button">示例</button>
+              <button id="saveDraftButton" type="button">保存草稿</button>
+              <button id="exportProjectButton" type="button">导出项目</button>
+              <button id="clearButton" type="button">清空</button>
+            </div>
+          </div>
+          <textarea
+            id="scriptInput"
+            name="script"
+            form="analysisForm"
+            spellcheck="false"
+            placeholder="在这里粘贴剧本。建议先从 3-10 场戏开始测试，确认分析口径后再投入长稿。"
+          ></textarea>
+          <div class="input-meta">
+            <span id="counter">0 字</span>
+            <span id="draftState">草稿保存在本机浏览器。</span>
+          </div>
+        </section>
+
+        <section class="panel result-panel" aria-label="分析结果">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">Analysis</p>
+              <h2>诊断结果</h2>
+            </div>
+            <div class="toolbar-actions">
+              <button id="copyButton" type="button">复制</button>
+              <button id="downloadButton" type="button">导出 MD</button>
+            </div>
+          </div>
+          <div id="status" class="status">等待剧本内容。</div>
+          <article id="result" class="result-output">
+            <h3>可以怎么用</h3>
+            <p>把剧本片段粘贴进来，选择分析重点。它会给出问题排序、保留资产、修改清单和可测试的改写方向。</p>
+            <ul>
+              <li>开发阶段：看结构、人物弧光和主题表达。</li>
+              <li>筹备阶段：看场景成本、拍摄难点和可降本方案。</li>
+              <li>改稿阶段：看逐场功能、信息释放和下一版动作。</li>
+            </ul>
+          </article>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
